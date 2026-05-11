@@ -752,7 +752,7 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
         MaterialPageRoute(
           builder: (context) =>
-              DashboardScreen(userEmail: email, userName: userName),
+          const DashboardScreen()
         ),
       );
     } catch (e) {
@@ -819,7 +819,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             'assets/images/itechlogo.png',
                             width: 68,
                             height: 68,
-                            fit: BoxFit.cover,
+                            fit: BoxFit.contain,
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
                               color: const Color(0xFF2D1B4E),

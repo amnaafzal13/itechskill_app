@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import '../services/api_service.dart'; // ✅ adjust path if needed
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -44,20 +43,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       });
 
       try {
-        final response = await http.post(
-          Uri.parse('http://your-backend-ip:5000/api/auth/register'),
-          headers: {'Content-Type': 'application/json'},
-          body: json.encode({
-            'name': _nameController.text.trim(),
-            'email': _emailController.text.trim().toLowerCase(),
-            'phone': _phoneController.text.trim(),
-            'password': _passwordController.text,
-          }),
-        ).timeout(const Duration(seconds: 10));
+        // ✅ FIXED: uses ApiService which points to https://itechskill.com/api
+        final data = await ApiService.registerUserWithDetails(
+          fullName: _nameController.text.trim(),
+          email: _emailController.text.trim().toLowerCase(),
+          phone: _phoneController.text.trim(),
+          password: _passwordController.text,
+          confirmPassword: _confirmPasswordController.text,
+        );
 
-        final data = json.decode(response.body);
-
-        if (response.statusCode == 201 || response.statusCode == 200) {
+        if (data['token'] != null || data['success'] == true) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
@@ -76,7 +71,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         }
       } catch (e) {
         setState(() {
-          _errorMessage = 'Connection error. Please check your internet.';
+          // ✅ Shows the actual server error message instead of generic one
+          _errorMessage = e.toString().replaceFirst('Exception: ', '');
         });
       } finally {
         if (mounted) {
@@ -84,7 +80,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         }
       }
     }
-    // No else block — individual field validators already show errors
   }
 
   InputDecoration _inputDecoration({
@@ -157,8 +152,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          border:
-                              Border.all(color: Colors.grey.shade300, width: 2),
+                          border: Border.all(
+                              color: Colors.grey.shade300, width: 2),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.1),
@@ -167,37 +162,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ],
                         ),
-                        child: Center(
-                          child: RichText(
-                            text: const TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: 'i',
-                                  style: TextStyle(
-                                    color: Color(0xFFB5622A),
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w400,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: 'T',
-                                  style: TextStyle(
-                                    color: Color(0xFF2D1B4E),
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: 'S',
-                                  style: TextStyle(
-                                    color: Color(0xFFB5622A),
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            'assets/images/itechlogo.png',
+                            width: 80,
+                            height: 80,
+                            fit: BoxFit.contain,
                           ),
                         ),
                       ),
@@ -374,7 +344,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                       child: _isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
+                          ? const CircularProgressIndicator(
+                              color: Colors.white)
                           : const Text(
                               'Register',
                               style: TextStyle(
@@ -389,8 +360,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children: [
                         Text(
                           'Already have an account? ',
-                          style:
-                              TextStyle(color: Colors.white.withOpacity(0.8)),
+                          style: TextStyle(
+                              color: Colors.white.withOpacity(0.8)),
                         ),
                         GestureDetector(
                           onTap: () => Navigator.pop(context),
